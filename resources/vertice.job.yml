@@ -80,5 +80,7 @@ resources:
             path: ../src/gold/01-fato-projeto-semana.sql
         - file:
             path: ../src/gold/02-situacao-e-pessoas.sql
+        - file:
+            path: ../src/ia/status_estruturado.sql
 
 
