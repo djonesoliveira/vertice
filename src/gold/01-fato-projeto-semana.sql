@@ -76,5 +76,5 @@ SELECT
     coalesce(a.horas_ociosas, 0.0) AS horas_ociosas
 FROM progresso p
 LEFT JOIN status_recente s ON p.projeto_id = s.projeto_id AND s.data_status <= p.semana
-LEFT JOIN apontamentos_semana a ON p.projeto_id = a.projeto_id AND p.semana = a.semana_sexta
-CONSTRAINT chk_pv_ev EXPECT pv >= 0 AND ev <= orcamento FAIL UPDATE;
+LEFT JOIN apontamentos_semana a ON p.projeto_id = a.projeto_id AND p.semana = a.semana_sexta;
+

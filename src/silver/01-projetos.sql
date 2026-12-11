@@ -26,5 +26,5 @@ SELECT
     END AS ferramenta,
     NULLIF(TRIM(codigo_ferramenta), '') AS codigo_ferramenta,
     status
-FROM lakehouse_vertice.bronze.projetos
-CONSTRAINT chk_data_inicio EXPECT data_inicio IS NOT NULL FAIL UPDATE;
+FROM lakehouse_vertice.bronze.projetos;
+

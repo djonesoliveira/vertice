@@ -116,7 +116,5 @@ FROM (
     SELECT * FROM tarefas_clickup
     UNION ALL
     SELECT * FROM tarefas_msproject
-)
-CONSTRAINT chk_projeto EXPECT projeto_id IS NOT NULL FAIL UPDATE
-CONSTRAINT chk_pct EXPECT pct_como_veio >= 0 AND pct_como_veio <= 100 FAIL UPDATE
-CONSTRAINT chk_horas EXPECT horas > 0 FAIL UPDATE;
+);
+

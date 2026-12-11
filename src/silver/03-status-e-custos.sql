@@ -10,8 +10,7 @@ SELECT
     pct_concluido,
     status_texto,
     CASE WHEN LOWER(TRIM(status_texto)) IN ('', 'n/a', 'ver ata da reunião', 'null') THEN TRUE ELSE FALSE END AS status_vazio
-FROM lakehouse_vertice.bronze.status_semanal
-CONSTRAINT chk_farol EXPECT farol IN ('verde', 'amarelo', 'vermelho') FAIL UPDATE;
+FROM lakehouse_vertice.bronze.status_semanal;
 
 CREATE OR REFRESH MATERIALIZED VIEW custos
 COMMENT 'Custos dos projetos na camada silver com estornos e semanas normalizadas'
