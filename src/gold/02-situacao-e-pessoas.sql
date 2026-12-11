@@ -10,16 +10,21 @@ WITH ultimo_status AS (
     FROM lakehouse_vertice.silver.status_semanal
 ),
 kpis_tarefas AS (
-    SELECT 
+    SELECT
         projeto_id,
-        sum(pv) as pv,
-        sum(ev) as ev,
-        sum(ac) as ac,
-        try_divide(sum(ev), sum(pv)) as spi,
-        try_divide(sum(ev), sum(ac)) as cpi,
-        try_divide(max(orcamento), try_divide(sum(ev), sum(ac))) as eac
-    FROM lakehouse_vertice.silver.tarefas
-    GROUP BY projeto_id
+        pv,
+        ev,
+        ac,
+        spi,
+        cpi,
+        eac
+    FROM (
+        SELECT
+            f.*,
+            ROW_NUMBER() OVER (PARTITION BY projeto_id ORDER BY semana DESC) AS rn
+        FROM lakehouse_vertice.gold.fato_projeto_semana f
+    )
+    WHERE rn = 1
 )
 SELECT 
     p.projeto_id AS projeto,
@@ -69,17 +74,17 @@ CREATE OR REFRESH MATERIALIZED VIEW utilizacao_pessoa_semana
 COMMENT 'Utilizacao por pessoa, projeto e semana'
 AS
 SELECT 
-    ap.pessoa_id,
-    p.nome AS pessoa_nome,
-    ap.papel,
-    ap.senioridade,
+    c.colaborador_id AS pessoa_id,
+    c.nome AS pessoa_nome,
+    c.papel,
+    c.senioridade,
     ap.projeto_id,
     date_trunc('WEEK', ap.data) + INTERVAL 4 DAY AS semana,
     ap.horas_disponiveis,
     ap.horas_apontadas,
     ap.horas_ociosas,
-    ap.utilizacao,
-    (ap.horas_ociosas * ap.custo_hora) AS custo_ocioso,
+    try_divide(ap.horas_apontadas, ap.horas_disponiveis) AS utilizacao,
+    (ap.horas_ociosas * c.custo_hora) AS custo_ocioso,
     1.0 AS spi_do_projeto
 FROM lakehouse_vertice.silver.apontamentos ap
-LEFT JOIN lakehouse_vertice.silver.pessoas p ON ap.pessoa_id = p.pessoa_id;
+LEFT JOIN lakehouse_vertice.silver.colaboradores c ON ap.colaborador_id = c.colaborador_id;
