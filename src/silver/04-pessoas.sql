@@ -5,18 +5,24 @@ COMMENT 'Colaboradores deduplicados e tipados na camada silver'
 AS
 WITH ranked_collab AS (
     SELECT 
-        id,
+        colaborador_id,
         nome,
         LOWER(TRIM(papel)) AS papel,
-        email,
-        ROW_NUMBER() OVER (PARTITION BY id ORDER BY papel) AS rn
+        senioridade,
+        TRY_CAST(REPLACE(custo_hora, ',', '.') AS DOUBLE) AS custo_hora,
+        TRY_TO_DATE(data_admissao, 'yyyy-MM-dd') AS data_admissao,
+        TRY_TO_DATE(data_desligamento, 'yyyy-MM-dd') AS data_desligamento,
+        ROW_NUMBER() OVER (PARTITION BY colaborador_id ORDER BY papel DESC) AS rn
     FROM lakehouse_vertice.bronze.colaboradores
 )
 SELECT 
-    id AS colaborador_id,
+    colaborador_id,
     nome,
     papel,
-    email
+    senioridade,
+    custo_hora,
+    data_admissao,
+    data_desligamento
 FROM ranked_collab
 WHERE rn = 1;
 
@@ -26,8 +32,9 @@ AS
 SELECT 
     colaborador_id,
     projeto_id,
-    TRY_TO_DATE(data, 'yyyy-MM-dd') AS data,
+    TRY_TO_DATE(semana_inicio, 'yyyy-MM-dd') AS data,
     DATE_ADD(TRY_TO_DATE(semana_inicio, 'yyyy-MM-dd'), 4) AS semana,
-    CAST(horas AS DOUBLE) AS horas,
-    atividade
+    TRY_CAST(REPLACE(horas_disponiveis, ',', '.') AS DOUBLE) AS horas_disponiveis,
+    TRY_CAST(REPLACE(horas_apontadas, ',', '.') AS DOUBLE) AS horas_apontadas,
+    TRY_CAST(REPLACE(horas_disponiveis, ',', '.') AS DOUBLE) - TRY_CAST(REPLACE(horas_apontadas, ',', '.') AS DOUBLE) AS horas_ociosas
 FROM lakehouse_vertice.bronze.apontamentos;

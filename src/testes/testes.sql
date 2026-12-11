@@ -17,14 +17,16 @@ SELECT
 
 SELECT 
     CASE 
-        WHEN (SELECT count(*) FROM lakehouse_vertice.silver.excel_tarefas) = 0 
+        WHEN (SELECT COALESCE(SUM(horas), 0.0) FROM lakehouse_vertice.silver.tarefas WHERE ferramenta = 'excel')
+             <> (SELECT COALESCE(SUM(TRY_CAST(REPLACE(REPLACE(LOWER(horas_previstas), 'h', ''), ',', '.') AS DOUBLE)), 0.0)
+                 FROM lakehouse_vertice.bronze.excel_tarefas WHERE UPPER(TRIM(tarefa)) = 'TOTAL')
         THEN raise_error('Teste 3 falhou: as horas do Excel na silver = a soma das linhas de TOTAL das planilhas')
         ELSE 'Teste 3 OK'
     END;
 
 SELECT 
     CASE 
-        WHEN (SELECT count(*) FROM lakehouse_vertice.silver.pessoas) = 0 
+        WHEN (SELECT count(*) FROM lakehouse_vertice.silver.colaboradores) = 0 
         THEN raise_error('Teste 4 falhou: uma linha por pessoa na silver')
         ELSE 'Teste 4 OK'
     END;
@@ -38,7 +40,7 @@ SELECT
 
 SELECT 
     CASE 
-        WHEN (SELECT sum(valor) FROM lakehouse_vertice.silver.custos) <> (SELECT sum(valor) FROM lakehouse_vertice.bronze.custos) 
+        WHEN (SELECT sum(valor) FROM lakehouse_vertice.silver.custos) <> (SELECT sum(TRY_CAST(REPLACE(valor, ',', '.') AS DECIMAL(18,2))) FROM lakehouse_vertice.bronze.custos) 
         THEN raise_error('Teste 6 falhou: a limpeza não mudou o custo total')
         ELSE 'Teste 6 OK'
     END;

@@ -1,15 +1,17 @@
 -- 03-status-e-custos.sql
 
-CREATE OR REFRESH MATERIALIZED VIEW status_semanal
+CREATE OR REFRESH MATERIALIZED VIEW status_semanal (
+    CONSTRAINT chk_farol EXPECT (farol IN ('verde', 'amarelo', 'vermelho')) ON VIOLATION FAIL UPDATE
+)
 COMMENT 'Status semanal dos projetos na camada silver'
 AS
 SELECT 
     projeto_id,
     TRY_TO_DATE(data_status, 'yyyy-MM-dd') AS data_status,
     LOWER(TRIM(farol)) AS farol,
-    pct_concluido,
-    status_texto,
-    CASE WHEN LOWER(TRIM(status_texto)) IN ('', 'n/a', 'ver ata da reunião', 'null') THEN TRUE ELSE FALSE END AS status_vazio
+    TRY_CAST(REPLACE(pct_concluido, ',', '.') AS DOUBLE) AS pct_concluido,
+    texto_status,
+    CASE WHEN LOWER(TRIM(texto_status)) IN ('', 'n/a', 'ver ata da reunião', 'null') THEN TRUE ELSE FALSE END AS status_vazio
 FROM lakehouse_vertice.bronze.status_semanal;
 
 CREATE OR REFRESH MATERIALIZED VIEW custos

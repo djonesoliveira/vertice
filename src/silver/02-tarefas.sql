@@ -9,14 +9,14 @@ SELECT
     t.tarefa,
     t.responsavel,
     COALESCE(
-        TRY_TO_DATE(t.inicio_baseline, 'yyyy-MM-dd'),
-        TRY_TO_DATE(t.inicio_baseline, 'dd/MM/yyyy'),
-        CASE WHEN t.inicio_baseline RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.inicio_baseline AS INT)) END
+        TRY_TO_DATE(t.inicio_previsto, 'yyyy-MM-dd'),
+        TRY_TO_DATE(t.inicio_previsto, 'dd/MM/yyyy'),
+        CASE WHEN t.inicio_previsto RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.inicio_previsto AS INT)) END
     ) AS inicio_baseline,
     COALESCE(
-        TRY_TO_DATE(t.fim_baseline, 'yyyy-MM-dd'),
-        TRY_TO_DATE(t.fim_baseline, 'dd/MM/yyyy'),
-        CASE WHEN t.fim_baseline RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.fim_baseline AS INT)) END
+        TRY_TO_DATE(t.termino_previsto, 'yyyy-MM-dd'),
+        TRY_TO_DATE(t.termino_previsto, 'dd/MM/yyyy'),
+        CASE WHEN t.termino_previsto RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.termino_previsto AS INT)) END
     ) AS fim_baseline,
     COALESCE(
         TRY_TO_DATE(t.inicio_real, 'yyyy-MM-dd'),
@@ -24,43 +24,44 @@ SELECT
         CASE WHEN t.inicio_real RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.inicio_real AS INT)) END
     ) AS inicio_real,
     COALESCE(
-        TRY_TO_DATE(t.fim_real, 'yyyy-MM-dd'),
-        TRY_TO_DATE(t.fim_real, 'dd/MM/yyyy'),
-        CASE WHEN t.fim_real RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.fim_real AS INT)) END
+        TRY_TO_DATE(t.termino_real, 'yyyy-MM-dd'),
+        TRY_TO_DATE(t.termino_real, 'dd/MM/yyyy'),
+        CASE WHEN t.termino_real RLIKE '^[0-9]+$' THEN DATE_ADD(DATE'1899-12-30', CAST(t.termino_real AS INT)) END
     ) AS fim_real,
-    CASE 
-        WHEN t.pct LIKE '%@%' OR t.pct LIKE '% %' THEN CAST(REPLACE(REPLACE(REPLACE(t.pct, '%', ''), ',', '.'), ' ', '') AS DOUBLE)
-        WHEN t.pct LIKE '% %' THEN CAST(REPLACE(REPLACE(t.pct, '%', ''), ',', '.') AS DOUBLE)
-        WHEN t.pct LIKE '%1%' OR t.pct LIKE '%0%' THEN 
-            CASE 
-                WHEN t.pct RLIKE '%' THEN CAST(REPLACE(REPLACE(t.pct, '%', ''), ',', '.') AS DOUBLE)
-                ELSE CAST(REPLACE(REPLACE(t.pct, '%', ''), ',', '.') AS DOUBLE) * 100
-            END
-        ELSE CAST(REPLACE(REPLACE(t.pct, '%', ''), ',', '.') AS DOUBLE) * 100
+    CASE
+        WHEN t.pct_concluido LIKE '%\%%'
+            THEN TRY_CAST(REPLACE(REPLACE(t.pct_concluido, '%', ''), ',', '.') AS DOUBLE)
+        ELSE TRY_CAST(REPLACE(t.pct_concluido, ',', '.') AS DOUBLE) * 100
     END AS pct_como_veio,
-    CAST(REPLACE(LOWER(t.horas), 'h', '') AS DOUBLE) AS horas,
-    t.status AS status_na_ferramenta
+    TRY_CAST(REPLACE(REPLACE(LOWER(t.horas_previstas), 'h', ''), ',', '.') AS DOUBLE) AS horas,
+    CAST(NULL AS STRING) AS status_na_ferramenta
 FROM lakehouse_vertice.bronze.excel_tarefas t
-LEFT JOIN LIVE.projetos p ON (NULLIF(TRIM(t.arquivo), '') = p.codigo_ferramenta OR NULLIF(TRIM(t.arquivo), '') = p.nome)
+LEFT JOIN LIVE.projetos p ON NULLIF(TRIM(t.arquivo), '') = p.codigo_ferramenta
 WHERE UPPER(TRIM(t.tarefa)) <> 'TOTAL';
 
 CREATE TEMPORARY VIEW tarefas_clickup AS
 SELECT 
-    COALESCE(p.projeto_id, t.list_name) AS projeto_id,
+    COALESCE(p.projeto_id, t.list_id) AS projeto_id,
     'clickup' AS ferramenta,
-    CAST(t.id AS STRING) AS id_na_ferramenta,
+    t.id AS id_na_ferramenta,
     FILTER(t.custom_fields, f -> f.name = 'Fase')[0].value AS fase,
     t.name AS tarefa,
-    t.assignee AS responsavel,
+    ARRAY_JOIN(TRANSFORM(t.assignees, a -> a.username), ', ') AS responsavel,
     TO_DATE(TIMESTAMP_MILLIS(CAST(FILTER(t.custom_fields, f -> f.name = 'Início baseline')[0].value AS BIGINT))) AS inicio_baseline,
     TO_DATE(TIMESTAMP_MILLIS(CAST(FILTER(t.custom_fields, f -> f.name = 'Fim baseline')[0].value AS BIGINT))) AS fim_baseline,
     TO_DATE(TIMESTAMP_MILLIS(CAST(t.start_date AS BIGINT))) AS inicio_real,
     TO_DATE(TIMESTAMP_MILLIS(CAST(t.due_date AS BIGINT))) AS fim_real,
-    CAST(FILTER(t.custom_fields, f -> f.name = 'Progresso (%)')[0].value AS DOUBLE) AS pct_como_veio,
+    TRY_CAST(FILTER(t.custom_fields, f -> f.name = 'Progresso (%)')[0].value AS DOUBLE) AS pct_como_veio,
     CAST(t.time_estimate AS DOUBLE) / 3600000.0 AS horas,
-    t.status AS status_na_ferramenta
+    CASE
+        WHEN LOWER(TRIM(t.status.status)) IN ('done', 'concluído', 'closed', 'complete', 'completo') THEN 'concluida'
+        WHEN LOWER(TRIM(t.status.status)) IN ('to do', 'backlog', 'a fazer') THEN 'a_fazer'
+        ELSE 'em_andamento'
+    END AS status_na_ferramenta
 FROM lakehouse_vertice.bronze.clickup_tarefas t
-LEFT JOIN LIVE.projetos p ON NULLIF(TRIM(t.list_id), '') = p.codigo_ferramenta;
+LEFT JOIN LIVE.projetos p
+    ON NULLIF(TRIM(t.list_id), '') = p.codigo_ferramenta
+    OR NULLIF(TRIM(t.list_name), '') = p.nome;
 
 CREATE TEMPORARY VIEW tarefas_msproject AS
 WITH msp_ranked AS (
@@ -76,17 +77,17 @@ SELECT
     CAST(t.UID AS STRING) AS id_na_ferramenta,
     t.inferred_fase AS fase,
     t.Name AS tarefa,
-    t.ResourceNames AS responsavel,
-    TRY_TO_DATE(t.BaselineStart, 'yyyy-MM-dd') AS inicio_baseline,
-    TRY_TO_DATE(t.BaselineFinish, 'yyyy-MM-dd') AS fim_baseline,
-    TRY_TO_DATE(t.Start, 'yyyy-MM-dd') AS inicio_real,
-    TRY_TO_DATE(t.Finish, 'yyyy-MM-dd') AS fim_real,
+    CAST(NULL AS STRING) AS responsavel,
+    CAST(t.Baseline.Start AS DATE) AS inicio_baseline,
+    CAST(t.Baseline.Finish AS DATE) AS fim_baseline,
+    CAST(t.ActualStart AS DATE) AS inicio_real,
+    CAST(t.ActualFinish AS DATE) AS fim_real,
     CAST(t.PercentComplete AS DOUBLE) AS pct_como_veio,
     CASE 
-        WHEN t.Duration RLIKE 'PT([0-9]+)H' THEN CAST(REGEXP_EXTRACT(t.Duration, 'PT([0-9]+)H', 1) AS DOUBLE)
+        WHEN t.Work RLIKE 'PT([0-9]+)H' THEN CAST(REGEXP_EXTRACT(t.Work, 'PT([0-9]+)H', 1) AS DOUBLE)
         ELSE 0.0
     END AS horas,
-    t.Status AS status_na_ferramenta
+    CAST(NULL AS STRING) AS status_na_ferramenta
 FROM msp_ranked t
 LEFT JOIN LIVE.projetos p ON NULLIF(TRIM(t.arquivo), '') = p.codigo_ferramenta;
 
