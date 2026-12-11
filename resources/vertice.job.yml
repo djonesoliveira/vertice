@@ -1,0 +1,84 @@
+resources:
+  jobs:
+    vertice_farol:
+      name: vertice_farol
+      tasks:
+        - task_key: ingestao_feriados
+          disabled: false
+          notebook_task:
+            notebook_path: ../src/ingestao/01-IngestãoAPI-bronze.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+        - task_key: ingestao_data_lake
+          depends_on:
+            - task_key: ingestao_feriados
+          disabled: false
+          notebook_task:
+            base_parameters:
+              AWS_ACCESS_KEY_ID: ${var.AWS_ACCESS_KEY_ID}
+              AWS_DEFAULT_REGION: ${var.AWS_DEFAULT_REGION}
+              AWS_SECRET_ACCESS_KEY: ${var.AWS_SECRET_ACCESS_KEY}
+              S3_ENDPOINT: ${var.S3_ENDPOINT}
+            notebook_path: ../src/ingestao/02-ingestao_boto3.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+        - task_key: conferencia_bronze
+          depends_on:
+            - task_key: ingestao_data_lake
+          disabled: false
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/conferencia/00-conferencia-bronze.sql
+              source: WORKSPACE
+          run_if: ALL_SUCCESS
+        - task_key: medalhao
+          depends_on:
+            - task_key: conferencia_bronze
+          disabled: false
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.vertice_medalhao.id}
+          run_if: ALL_SUCCESS
+        - task_key: testes_de_qualidade
+          depends_on:
+            - task_key: medalhao
+          disabled: false
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/testes/testes.sql
+              source: WORKSPACE
+          run_if: ALL_SUCCESS
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      schedule:
+        pause_status: PAUSED
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: "UTC"
+
+  pipelines:
+    vertice_medalhao:
+      name: vertice_medalhao
+      catalog: ${var.catalog}
+      target: silver
+      serverless: true
+      photon: true
+      libraries:
+        - file:
+            path: ../src/silver/01-projetos.sql
+        - file:
+            path: ../src/silver/02-tarefas.sql
+        - file:
+            path: ../src/silver/03-status-e-custos.sql
+        - file:
+            path: ../src/silver/04-pessoas.sql
+        - file:
+            path: ../src/silver/05-fornecedores.sql
+        - file:
+            path: ../src/gold/01-fato-projeto-semana.sql
+        - file:
+            path: ../src/gold/02-situacao-e-pessoas.sql
+
+
