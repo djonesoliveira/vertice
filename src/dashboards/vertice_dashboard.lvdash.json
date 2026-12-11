@@ -1,0 +1,131 @@
+{
+  "datasets": [
+    {
+      "name": "kpis_gerais",
+      "displayName": "KPIs Gerais",
+      "query": "SELECT sum(orcamento) AS total_orcamento, sum(ac) AS total_ac, sum(ev) AS total_ev, avg(spi) AS avg_spi, avg(cpi) AS avg_cpi, count(case when situacao = 'crítico' then 1 end) AS qtd_criticos FROM lakehouse_vertice.gold.projeto_situacao_atual"
+    },
+    {
+      "name": "projetos_por_situacao",
+      "displayName": "Projetos por Situação",
+      "query": "SELECT situacao, count(*) AS qtd FROM lakehouse_vertice.gold.projeto_situacao_atual GROUP BY 1"
+    },
+    {
+      "name": "projetos_lista",
+      "displayName": "Lista de Projetos",
+      "query": "SELECT projeto, nome, cliente, segmento, gerente_projeto, orcamento, ac, spi, cpi, situacao, farol_do_gerente, melancia FROM lakehouse_vertice.gold.projeto_situacao_atual ORDER BY orcamento DESC"
+    },
+    {
+      "name": "evolucao_temporal",
+      "displayName": "Evolução Temporal",
+      "query": "SELECT semana, sum(pv) AS pv, sum(ev) AS ev, sum(ac) AS ac FROM lakehouse_vertice.gold.fato_projeto_semana GROUP BY 1 ORDER BY 1"
+    }
+  ],
+  "pages": [
+    {
+      "name": "visao_geral",
+      "displayName": "Visão Geral do PMO",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "widgetType": "counter",
+            "name": "kpi_orcamento",
+            "title": "Orçamento Total",
+            "spec": {
+              "version": 2,
+              "datasetName": "kpis_gerais",
+              "valueField": "total_orcamento",
+              "format": {
+                "type": "number",
+                "abbreviation": "compact",
+                "decimalPlaces": 2
+              }
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 4, "height": 3 }
+        },
+        {
+          "widget": {
+            "widgetType": "counter",
+            "name": "kpi_spi",
+            "title": "SPI Médio",
+            "spec": {
+              "version": 2,
+              "datasetName": "kpis_gerais",
+              "valueField": "avg_spi",
+              "format": {
+                "type": "number",
+                "decimalPlaces": 2
+              }
+            }
+          },
+          "position": { "x": 4, "y": 0, "width": 4, "height": 3 }
+        },
+        {
+          "widget": {
+            "widgetType": "counter",
+            "name": "kpi_criticos",
+            "title": "Projetos Críticos",
+            "spec": {
+              "version": 2,
+              "datasetName": "kpis_gerais",
+              "valueField": "qtd_criticos",
+              "format": {
+                "type": "number",
+                "decimalPlaces": 0
+              }
+            }
+          },
+          "position": { "x": 8, "y": 0, "width": 4, "height": 3 }
+        },
+        {
+          "widget": {
+            "widgetType": "bar",
+            "name": "grafico_situacao",
+            "title": "Projetos por Situação Atual",
+            "spec": {
+              "version": 3,
+              "datasetName": "projetos_por_situacao",
+              "encodings": {
+                "x": { "fieldName": "situacao", "scale": { "type": "nominal" } },
+                "y": { "fieldName": "qtd", "scale": { "type": "quantitative" } }
+              }
+            }
+          },
+          "position": { "x": 0, "y": 3, "width": 6, "height": 6 }
+        },
+        {
+          "widget": {
+            "widgetType": "line",
+            "name": "grafico_evolucao",
+            "title": "Evolução Temporal EVM (PV vs EV vs AC)",
+            "spec": {
+              "version": 3,
+              "datasetName": "evolucao_temporal",
+              "encodings": {
+                "x": { "fieldName": "semana", "scale": { "type": "temporal" } },
+                "y": { "fieldName": "ev", "scale": { "type": "quantitative" } }
+              }
+            }
+          },
+          "position": { "x": 6, "y": 3, "width": 6, "height": 6 }
+        },
+        {
+          "widget": {
+            "widgetType": "table",
+            "name": "tabela_projetos",
+            "title": "Detalhamento de Projetos do PMO",
+            "spec": {
+              "version": 2,
+              "datasetName": "projetos_lista",
+              "pagination": { "pageSize": 10 }
+            }
+          },
+          "position": { "x": 0, "y": 9, "width": 12, "height": 6 }
+        }
+      ]
+    }
+  ],
+  "warehouseId": "dccd48337aa5f02c"
+}

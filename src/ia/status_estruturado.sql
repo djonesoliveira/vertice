@@ -25,7 +25,7 @@ classificacao_ia AS (
         data_status,
         ai_classify(
             texto_status,
-            array("change_freeze","falta_sre","dependencia_fornecedor","rotatividade","mudanca_escopo","bug_retrabalho","aprovacao_cliente","sem_bloqueio"),
+            '["change_freeze","falta_sre","dependencia_fornecedor","rotatividade","mudanca_escopo","bug_retrabalho","aprovacao_cliente","sem_bloqueio"]',
             map('version', '2.0')
         ):response AS cls_resp,
         ai_extract(

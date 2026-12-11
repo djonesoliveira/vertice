@@ -8,7 +8,10 @@ quebra o YAML das metric views (`CREATE VIEW ... WITH METRICS`).
 Uso:
   python3 scripts/run_sql.py <arquivo.sql> --profile <perfil> [--warehouse ID] [--quiet] [--continuar]
 """
-import argparse, json, subprocess, sys, time
+
+import argparse, json, sys, time
+
+from databricks.sdk import WorkspaceClient
 
 
 def dividir(sql: str) -> list[str]:
@@ -37,33 +40,29 @@ def dividir(sql: str) -> list[str]:
         atual.append(c)
         i += 1
     stmts.append("".join(atual))
-    return [s.strip() for s in stmts
-            if any(l.strip() and not l.strip().startswith("--") for l in s.splitlines())]
+    return [s.strip() for s in stmts if any(l.strip() and not l.strip().startswith("--") for l in s.splitlines())]
 
 
-def cli(args: list[str], profile: str) -> dict:
-    r = subprocess.run(["databricks", *args, "--profile", profile, "-o", "json"],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip() or r.stdout.strip())
-    return json.loads(r.stdout or "{}")
+def _api(method: str, path: str, profile: str, body: dict | None = None) -> dict:
+    try:
+        return WorkspaceClient(profile=profile).api_client.do(method, path, body=body)
+    except Exception as e:
+        raise RuntimeError(str(e)) from e
 
 
 def warehouse_padrao(profile: str) -> str:
-    whs = cli(["warehouses", "list"], profile)
-    whs = whs if isinstance(whs, list) else whs.get("warehouses", [])
+    whs = [wh.id for wh in WorkspaceClient(profile=profile).warehouses.list()]
     if not whs:
         sys.exit("nenhum SQL warehouse encontrado")
-    return whs[0]["id"]
+    return whs[0]
 
 
 def executar(stmt: str, warehouse: str, profile: str) -> dict:
-    corpo = json.dumps({"warehouse_id": warehouse, "statement": stmt,
-                        "wait_timeout": "50s", "on_wait_timeout": "CONTINUE"})
-    r = cli(["api", "post", "/api/2.0/sql/statements", "--json", corpo], profile)
+    corpo = {"warehouse_id": warehouse, "statement": stmt, "wait_timeout": "50s", "on_wait_timeout": "CONTINUE"}
+    r = _api("POST", "/api/2.0/sql/statements", profile, corpo)
     while r["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
-        r = cli(["api", "get", f"/api/2.0/sql/statements/{r['statement_id']}"], profile)
+        r = _api("GET", f"/api/2.0/sql/statements/{r['statement_id']}", profile)
     return r
 
 
@@ -85,8 +84,11 @@ def main() -> int:
     ap.add_argument("--profile", required=True, help="profile do ~/.databrickscfg (sempre explícito)")
     ap.add_argument("--warehouse", help="id do SQL warehouse (padrão: o primeiro da lista)")
     ap.add_argument("--quiet", action="store_true", help="não imprime o resultado, só o status")
-    ap.add_argument("--continuar", action="store_true",
-                    help="segue mesmo se uma statement falhar (há queries que quebram de propósito)")
+    ap.add_argument(
+        "--continuar",
+        action="store_true",
+        help="segue mesmo se uma statement falhar (há queries que quebram de propósito)",
+    )
     args = ap.parse_args()
 
     wh = args.warehouse or warehouse_padrao(args.profile)
@@ -95,8 +97,7 @@ def main() -> int:
 
     falhas = 0
     for n, stmt in enumerate(stmts, 1):
-        titulo = next((l.strip() for l in stmt.splitlines()
-                       if l.strip() and not l.strip().startswith("--")), "")[:70]
+        titulo = next((l.strip() for l in stmt.splitlines() if l.strip() and not l.strip().startswith("--")), "")[:70]
         print(f"[{n}/{len(stmts)}] {titulo}")
         try:
             r = executar(stmt, wh, args.profile)
@@ -114,5 +115,5 @@ def main() -> int:
     return 1 if falhas and not args.continuar else 0
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--profile" in sys.argv:
     sys.exit(main())
