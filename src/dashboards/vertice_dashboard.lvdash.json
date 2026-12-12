@@ -31,15 +31,38 @@
           "widget": {
             "widgetType": "counter",
             "name": "kpi_orcamento",
-            "title": "Orçamento Total",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_gerais",
+                  "fields": [
+                    {
+                      "name": "total_orcamento",
+                      "expression": "`total_orcamento`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
             "spec": {
               "version": 2,
-              "datasetName": "kpis_gerais",
-              "valueField": "total_orcamento",
-              "format": {
-                "type": "number",
-                "abbreviation": "compact",
-                "decimalPlaces": 2
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_orcamento",
+                  "displayName": "Orçamento Total",
+                  "format": {
+                    "type": "number",
+                    "abbreviation": "compact",
+                    "decimalPlaces": 2
+                  }
+                }
+              },
+              "frame": {
+                "title": "Orçamento Total",
+                "showTitle": true
               }
             }
           },
@@ -49,14 +72,37 @@
           "widget": {
             "widgetType": "counter",
             "name": "kpi_spi",
-            "title": "SPI Médio",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_gerais",
+                  "fields": [
+                    {
+                      "name": "avg_spi",
+                      "expression": "`avg_spi`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
             "spec": {
               "version": 2,
-              "datasetName": "kpis_gerais",
-              "valueField": "avg_spi",
-              "format": {
-                "type": "number",
-                "decimalPlaces": 2
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_spi",
+                  "displayName": "SPI Médio",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": 2
+                  }
+                }
+              },
+              "frame": {
+                "title": "SPI Médio",
+                "showTitle": true
               }
             }
           },
@@ -66,14 +112,37 @@
           "widget": {
             "widgetType": "counter",
             "name": "kpi_criticos",
-            "title": "Projetos Críticos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_gerais",
+                  "fields": [
+                    {
+                      "name": "qtd_criticos",
+                      "expression": "`qtd_criticos`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
             "spec": {
               "version": 2,
-              "datasetName": "kpis_gerais",
-              "valueField": "qtd_criticos",
-              "format": {
-                "type": "number",
-                "decimalPlaces": 0
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "qtd_criticos",
+                  "displayName": "Projetos Críticos",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": 0
+                  }
+                }
+              },
+              "frame": {
+                "title": "Projetos Críticos",
+                "showTitle": true
               }
             }
           },
@@ -83,13 +152,35 @@
           "widget": {
             "widgetType": "bar",
             "name": "grafico_situacao",
-            "title": "Projetos por Situação Atual",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "projetos_por_situacao",
+                  "fields": [
+                    {
+                      "name": "situacao",
+                      "expression": "`situacao`"
+                    },
+                    {
+                      "name": "qtd",
+                      "expression": "`qtd`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
             "spec": {
               "version": 3,
-              "datasetName": "projetos_por_situacao",
+              "widgetType": "bar",
               "encodings": {
-                "x": { "fieldName": "situacao", "scale": { "type": "nominal" } },
+                "x": { "fieldName": "situacao", "scale": { "type": "categorical" } },
                 "y": { "fieldName": "qtd", "scale": { "type": "quantitative" } }
+              },
+              "frame": {
+                "title": "Projetos por Situação Atual",
+                "showTitle": true
               }
             }
           },
@@ -99,13 +190,44 @@
           "widget": {
             "widgetType": "line",
             "name": "grafico_evolucao",
-            "title": "Evolução Temporal EVM (PV vs EV vs AC)",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "evolucao_temporal",
+                  "fields": [
+                    {
+                      "name": "semana",
+                      "expression": "`semana`"
+                    },
+                    {
+                      "name": "ev",
+                      "expression": "`ev`"
+                    },
+                    {
+                      "name": "pv",
+                      "expression": "`pv`"
+                    },
+                    {
+                      "name": "ac",
+                      "expression": "`ac`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
             "spec": {
               "version": 3,
-              "datasetName": "evolucao_temporal",
+              "widgetType": "line",
               "encodings": {
                 "x": { "fieldName": "semana", "scale": { "type": "temporal" } },
-                "y": { "fieldName": "ev", "scale": { "type": "quantitative" } }
+                "y": { "fieldName": "ev", "scale": { "type": "quantitative" } },
+                "color": { "fieldName": "ev" }
+              },
+              "frame": {
+                "title": "Evolução Temporal EVM (PV vs EV vs AC)",
+                "showTitle": true
               }
             }
           },
@@ -115,10 +237,52 @@
           "widget": {
             "widgetType": "table",
             "name": "tabela_projetos",
-            "title": "Detalhamento de Projetos do PMO",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "projetos_lista",
+                  "fields": [
+                    { "name": "projeto", "expression": "`projeto`" },
+                    { "name": "nome", "expression": "`nome`" },
+                    { "name": "cliente", "expression": "`cliente`" },
+                    { "name": "segmento", "expression": "`segmento`" },
+                    { "name": "gerente_projeto", "expression": "`gerente_projeto`" },
+                    { "name": "orcamento", "expression": "`orcamento`" },
+                    { "name": "ac", "expression": "`ac`" },
+                    { "name": "spi", "expression": "`spi`" },
+                    { "name": "cpi", "expression": "`cpi`" },
+                    { "name": "situacao", "expression": "`situacao`" },
+                    { "name": "farol_do_gerente", "expression": "`farol_do_gerente`" },
+                    { "name": "melancia", "expression": "`melancia`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
             "spec": {
               "version": 2,
-              "datasetName": "projetos_lista",
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  { "fieldName": "projeto", "displayName": "Projeto ID" },
+                  { "fieldName": "nome", "displayName": "Nome do Projeto" },
+                  { "fieldName": "cliente", "displayName": "Cliente" },
+                  { "fieldName": "segmento", "displayName": "Segmento" },
+                  { "fieldName": "gerente_projeto", "displayName": "Gerente" },
+                  { "fieldName": "orcamento", "displayName": "Orçamento" },
+                  { "fieldName": "ac", "displayName": "AC" },
+                  { "fieldName": "spi", "displayName": "SPI" },
+                  { "fieldName": "cpi", "displayName": "CPI" },
+                  { "fieldName": "situacao", "displayName": "Situação" },
+                  { "fieldName": "farol_do_gerente", "displayName": "Farol" },
+                  { "fieldName": "melancia", "displayName": "Melancia" }
+                ]
+              },
+              "frame": {
+                "title": "Detalhamento de Projetos do PMO",
+                "showTitle": true
+              },
               "pagination": { "pageSize": 10 }
             }
           },
