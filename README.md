@@ -18,6 +18,7 @@ O **Vértice** é um sistema corporativo de Gestão de Projetos (PMO Analytics) 
   - **Apontamentos de Horas e Colaboradores** (`colaboradores`, `apontamentos`)
   - **Controle Financeiro e Custos** (`custos`, `entregas_fornecedor`)
   - **Feriados e Integrações de API** (dados externos via ingestão Python/Boto3)
+<img width="1093" height="513" alt="image" src="https://github.com/user-attachments/assets/00d47929-66b9-4e79-b66b-91fb1fb78995" />
 
 ---
 
