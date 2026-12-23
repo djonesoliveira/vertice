@@ -1,16 +1,19 @@
 # Vértice - Data Lakehouse & PMO Analytics
 
-Plataforma unificada de governança, ingestão de dados e inteligência de projetos baseada em **Databricks Asset Bundles (DABs)**, **Lakeflow Declarative Pipelines** e **Arquitetura Medalhão**.
+Plataforma unificada de governança, ingestão de dados e inteligência de projetos baseada em **Databricks Asset Bundles (DABs)**, **Lakeflow Declarative Pipelines**, **Arquitetura Medalhão**, **Genie Agents (IA Conversacional)** e **Dashboards Gerenciais**.
 
 ---
 
 ## 1. Visão Geral do Projeto
 
-O **Vértice** é um sistema corporativo de Gestão de Projetos (PMO Analytics) que integra e consolida informações de múltiplas ferramentas de mercado e fontes operacionais (Planilhas Excel, ClickUp, MS Project, sistemas de apontamento de horas, custos e entregas de fornecedores).
+O **Vértice** é um sistema corporativo de Gestão de Projetos (PMO Analytics) que integra e consolida informações de múltiplas ferramentas de mercado e fontes operacionais (Planilhas Excel, ClickUp, MS Project, sistemas de apontamento de horas, custos e entregas de fornecedores), permitindo também o acesso aos dados por gestores através de uma **conversação em chat com IA (Genie Agents)** e visualização por meio de **dashboards dedicados** com diversas visões analíticas.
 
 ### Arquitetura Adotada
 - **Databricks Asset Bundles (DABs):** Orquestração e versionamento de infraestrutura como código (IaC) para implantação automatizada de jobs, pipelines e recursos no Databricks.
 - **Lakeflow Declarative Pipelines & Arquitetura Medalhão:** Organização em três camadas lógicas no Unity Catalog (`lakehouse_vertice`), garantindo rastreabilidade, limpeza, modelagem dimensional e aplicação de Inteligência Artificial sobre os dados.
+- **Genie Agents & Dashboards:** 
+  - **Genie Agent:** Assistente inteligente integrado que possibilita aos gestores consultarem dados, indicadores e métricas dos projetos através de linguagem natural em uma simples conversa de chat.
+  - **Dashboards Gerenciais:** Painéis interativos gerados com diversas visões estratégicas e operacionais dos dados consolidados do PMO.
 - **Fontes de Dados Integradas:**
   - **Excel / Planilhas de Cronograma e Controle** (`excel_tarefas`, `projetos`, `status_semanal`)
   - **ClickUp** (`clickup_tarefas`)
@@ -22,6 +25,7 @@ O **Vértice** é um sistema corporativo de Gestão de Projetos (PMO Analytics) 
 ---
 
 ## 2. Estrutura de Diretórios
+
 
 Abaixo está a árvore comentada explicativa do repositório:
 
@@ -54,7 +58,6 @@ c:\Users\djone\projetos\vertice\
 │   └── conftest.py                     # Configuração de testes unitários Python
 └── fixtures/                           # Massa de dados e fixtures auxiliares
 ```
-
 
 ---
 
@@ -99,6 +102,7 @@ Materializa as visões de negócio consolidadas para suporte à decisão executi
 - **`projeto_situacao_atual`**: Fotografia executiva atual (data de referência `2026-10-16`), avaliando margem projetada, estouro previsto, dias de atraso e status geral (`ok`, `atenção`, `crítico`, `concluído`), além de detectar divergências de "Melancia" (projeto com farol do gerente verde mas SPI < 0.9).
 - **`utilizacao_pessoa_semana`**: Visão de utilização de capacidade por colaborador, papel, senioridade e projeto por semana, calculando custo ocioso.
 
+
 ---
 
 ## 4. Orquestração (Jobs e Pipelines)
@@ -142,7 +146,15 @@ Orquestra a ingestão, conferência, processamento e homologação em 5 tarefas 
 
 ---
 
-## 5. Pré-requisitos e Configuração
+## 5. Acesso Inteligente e Dashboards
+
+O projeto conta com ferramentas avançadas para consulta e visualização executiva:
+- **Genie Agent (IA Conversacional):** Configurado para permitir que gestores e analistas acessem e consultem dados do projeto por meio de conversas em linguagem natural (chat), obtendo respostas e insights instantâneos sem precisar escrever código SQL.
+- **Dashboards Gerenciais:** Painéis interativos desenvolvidos para apresentar diversas visões e recortes dos dados (desempenho de projetos, custos, utilização de equipes e indicadores EVM).
+
+---
+
+## 6. Pré-requisitos e Configuração
 
 ### Ferramentas Necessárias
 - **Databricks CLI** (versão >= 1.0.0) devidamente instalada.
@@ -160,7 +172,7 @@ O bundle utiliza variáveis parametrizadas com valores padrão (com placeholders
 
 ---
 
-## 6. Como Validar, Implantar e Executar
+## 7. Como Validar, Implantar e Executar
 
 Execute os comandos abaixo diretamente no **PowerShell** utilizando sempre o perfil explícito `--profile DEFAULT`:
 
