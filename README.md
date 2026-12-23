@@ -22,7 +22,7 @@ O **Vértice** é um sistema corporativo de Gestão de Projetos (PMO Analytics) 
   - **Controle Financeiro e Custos** (`custos`, `entregas_fornecedor`)
   - **Feriados e Integrações de API** (dados externos via ingestão Python/Boto3)
 <img width="1093" height="513" alt="image" src="https://github.com/user-attachments/assets/00d47929-66b9-4e79-b66b-91fb1fb78995" />
-<img width="2354" height="865" alt="Dashboard" src="https://github.com/user-attachments/assets/f102a599-a31d-43cf-82e7-aea9f8c8d6b6" />
+
 
 
 ---
@@ -155,7 +155,7 @@ O projeto conta com ferramentas avançadas para consulta e visualização execut
 - **Genie Agent (IA Conversacional):** Configurado para permitir que gestores e analistas acessem e consultem dados do projeto por meio de conversas em linguagem natural (chat), obtendo respostas e insights instantâneos sem precisar escrever código SQL.
 - **Dashboards Gerenciais:** Painéis interativos desenvolvidos para apresentar diversas visões e recortes dos dados (desempenho de projetos, custos, utilização de equipes e indicadores EVM).
 <img width="1770" height="811" alt="AiAgent3" src="https://github.com/user-attachments/assets/39d755af-520c-4657-a8f7-8c19ab672d9a" />
-
+<img width="2354" height="865" alt="Dashboard" src="https://github.com/user-attachments/assets/f102a599-a31d-43cf-82e7-aea9f8c8d6b6" />
 ---
 
 ## 6. Pré-requisitos e Configuração
