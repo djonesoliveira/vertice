@@ -152,6 +152,7 @@ Orquestra a ingestão, conferência, processamento e homologação em 5 tarefas 
 O projeto conta com ferramentas avançadas para consulta e visualização executiva:
 - **Genie Agent (IA Conversacional):** Configurado para permitir que gestores e analistas acessem e consultem dados do projeto por meio de conversas em linguagem natural (chat), obtendo respostas e insights instantâneos sem precisar escrever código SQL.
 - **Dashboards Gerenciais:** Painéis interativos desenvolvidos para apresentar diversas visões e recortes dos dados (desempenho de projetos, custos, utilização de equipes e indicadores EVM).
+<img width="1770" height="811" alt="AiAgent3" src="https://github.com/user-attachments/assets/39d755af-520c-4657-a8f7-8c19ab672d9a" />
 
 ---
 
