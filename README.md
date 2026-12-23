@@ -158,6 +158,7 @@ O projeto conta com ferramentas avançadas para consulta e visualização execut
 Genie Agent
 <img width="2354" height="865" alt="Dashboard" src="https://github.com/user-attachments/assets/f102a599-a31d-43cf-82e7-aea9f8c8d6b6" />
 Dashboards Gerenciais
+
 ---
 
 ## 6. Pré-requisitos e Configuração
