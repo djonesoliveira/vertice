@@ -146,6 +146,7 @@ Orquestra a ingestão, conferência, processamento e homologação em 5 tarefas 
    - Executa o script `../src/testes/testes.sql`. Realiza 10 validações corporativas críticas (consistência de cronogramas, integridade de custos, integridade de EVM e chaves). Se qualquer teste falhar, aciona `raise_error()`.
 
 **Agendamento:** Agendado via expressão CRON diária (`0 0 6 * * ?` em UTC), pausado por padrão no target `dev`.
+<img width="1267" height="807" alt="Jobs2" src="https://github.com/user-attachments/assets/8423d410-ab3f-46a6-b0a9-c74fb0986f53" />
 
 ---
 
